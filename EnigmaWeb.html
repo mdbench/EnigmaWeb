@@ -1,468 +1,1134 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Engima Web</title>
+    <title>EnigmaWeb — Encrypted File Vault Admin Panel</title>
     <style>
-        :root {
-            --primary: #2563eb;
-            --danger: #dc2626;
-            --success: #16a34a;
-            --bg: #000;
-            --card: #ffffff;
-            --text: #e8e8e8;
-            --border: #e2e8f0;
+        /* ==========================================================================
+           THEME TOKENS (Teal, Amber-Orange, Obsidian Dark & Crisp Light)
+           ========================================================================== */
+        :root,
+        [data-theme="light"] {
+            --bg-app: #f4f6f8;
+            --bg-sidebar: #ffffff;
+            --bg-surface: #ffffff;
+            --bg-subtle: #eef2f6;
+            --bg-input: #f9fbfc;
+            --bg-hover: #e6eff6;
+            --border: #d5dee7;
+            --border-strong: #9fb4c7;
+            --text-primary: #10202b;
+            --text-secondary: #435b6c;
+            --text-muted: #6c8293;
+            --accent-teal: #1d6f8a;
+            --accent-teal-hover: #15566c;
+            --accent-teal-soft: rgba(29, 111, 138, 0.12);
+            --accent-orange: #e8681a;
+            --accent-orange-soft: rgba(232, 104, 26, 0.14);
+            --danger: #c62828;
+            --danger-soft: rgba(198, 40, 40, 0.12);
+            --success: #1b7a43;
+            --success-soft: rgba(27, 122, 67, 0.12);
+            --shadow: 0 4px 16px rgba(16, 32, 43, 0.06);
+        }
+
+        [data-theme="dark"] {
+            --bg-app: #0b0e11;
+            --bg-sidebar: #11161b;
+            --bg-surface: #151c23;
+            --bg-subtle: #1c252e;
+            --bg-input: #0e1318;
+            --bg-hover: #212e3a;
+            --border: #263340;
+            --border-strong: #365066;
+            --text-primary: #eef3f7;
+            --text-secondary: #aebec9;
+            --text-muted: #7a8f9e;
+            --accent-teal: #2d8ba8;
+            --accent-teal-hover: #3ca3c4;
+            --accent-teal-soft: rgba(45, 139, 168, 0.18);
+            --accent-orange: #f47721;
+            --accent-orange-soft: rgba(244, 119, 33, 0.18);
+            --danger: #ef5350;
+            --danger-soft: rgba(239, 83, 80, 0.16);
+            --success: #4ade80;
+            --success-soft: rgba(74, 222, 128, 0.14);
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-        }
-
-        html {
-            width: 100vw;
-            height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
         }
 
         body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-            padding: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-            height: 100vh;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        header {
+        /* ==========================================================================
+           TOP UNIFIED ADMIN HEADER
+           ========================================================================== */
+        .topbar {
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
             display: flex;
-            flex-flow: row;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-            gap: 10px;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
         }
 
-        header .logo {
+        .brand {
             display: flex;
-            flex-flow: row;
-            gap: 10px;
+            align-items: center;
+            gap: 14px;
         }
 
-        header .logo img {
-            height: 50px;
-            width: 50px;
-            border-radius: 50%;
-        }
-
-        header .database-controls {
-            display: none;
-            margin-left: auto;
-        }
-
-        #tabs {
-            margin-bottom: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        #tabs div .active {
-            background-color: #2563eb;
-            color: #fff;
-        }
-
-        #tabs div button:hover {
-            background-color: #2563eb;
-            color: #fff;
-        }
-
-        #tab1 {
-            display: none;
-        }
-
-        #tab2 {
-            padding-bottom: 20px;
-        }
-
-        h1 {
-            font-size: 2rem;
-            font-weight: 700;
-        }
-
-        .controls {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 0;
-        }
-
-        button {
-            background-color: #fff;
-            color: #000;
-            border: 1px solid #2563eb;
-            padding: 8px 16px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: background-color 0.2s;
-        }
-
-        button:hover {
-            opacity: 0.9;
-        }
-
-        button.danger {
-            background-color: var(--danger);
-        }
-
-        button.success {
-            background-color: var(--success);
-        }
-
-        input, textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            margin-bottom: 10px;
-        }
-
-        .card {
-            background-color: var(--card);
+        .brand-logo {
+            width: 48px;
+            height: 48px;
             border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            padding: 20px;
-            margin-bottom: 20px;
-            color: #000;
+            border: 2px solid var(--accent-orange);
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
         }
 
-        .hidden {
-            display: none;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-
-        tr {
-            border-bottom: 1px solid var(--border);
-        }
-
-        th, td {
-            padding: 12px 15px;
-            text-align: left;
-            border-bottom: none;
-            word-break: break-word;
-            overflow-wrap: break-word;
-            max-width: 100px;
-        }
-
-        th {
-            font-weight: 600;
-            background-color: #000;
-            color: #fff;
-        }
-
-        tr:hover {
-            background-color: #f8fafc;
-        }
-
-        .password-box {
-            background-color: #2563eb;
-            width: fit-content;
-            color: #fff;
-            cursor: pointer;
-            padding: 5px 10px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-        }
-
-        .password-box label {
-            cursor: pointer;
-        }
-
-        #encryptCheckbox {
-            display: none;
-        } 
-
-        .actions {
+        .brand-text h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
             display: flex;
+            align-items: center;
             gap: 8px;
         }
 
-        .file-menu {
-            display: none;
-            position: absolute;
-            background-color: #262626;
-            width: fit-content;
+        .brand-pill {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--accent-orange-soft);
+            color: var(--accent-orange);
+            border: 1px solid var(--accent-orange);
+            font-weight: 700;
         }
 
-        .file-menu-button button {
-            border: none;
+        .brand-text p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
         }
 
-        .file-menu button {
-            background-color: #262626;
-            color: #fff;
-            border: none;
-            width: 100%;
-            border-radius: 0;
-            text-align: start;
-        }
-
-        .file-menu button:hover {
-            background-color: #3b3b3b;
-        }
-
-        .preview-container {
-            max-width: 100%;
-            overflow: auto;
-        }
-
-        .preview-content {
-            max-width: 100%;
-            max-height: 70vh;
-        }
-
-        .status {
-            padding: 0;
-            border-radius: 6px;
-            margin-bottom: 0;
-            text-align: center;
-        }
-
-        .status.success {
-            background-color: #dcfce7;
-            color: #166534;
-        }
-
-        .status.error {
-            background-color: #fee2e2;
-            color: #b91c1c;
-        }
-
-        #previewModal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100vh;
-            width: 100vw;
-            border-radius: 0;
-            padding: 0 !important;
-            background-color: #000;
-        }
-
-        .previewToolbar {
-            position: relative;
-            top: 0;
-            right: 0;
-            height: 30px;
-            width: 100%;
+        .topbar-actions {
             display: flex;
-            flex-flow: row;
-            gap: 10px;
-            background-color: #000;
-        }
-
-        #closePreviewBtn {
-            margin-left: auto;
-            border-radius: 0;
-        }
-
-        #previewContainer {
-            display: flex;
-            justify-content: center;
             align-items: center;
-            color: #fff;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
-        iframe {
-            border: none;
+        /* ==========================================================================
+           BUTTONS & INPUTS
+           ========================================================================== */
+        .btn {
+            padding: 8px 14px;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent-teal);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-teal-hover);
+        }
+
+        .btn-orange {
+            background: var(--accent-orange);
+            color: #ffffff;
+        }
+
+        .btn-orange:hover:not(:disabled) {
+            opacity: 0.92;
+        }
+
+        .btn-secondary {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--accent-teal);
+        }
+
+        .btn-danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: var(--danger);
+            padding: 5px 10px;
+            font-size: 0.78rem;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.78rem;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field-group label {
+            font-size: 0.79rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.86rem;
             outline: none;
         }
 
-        #passwordModal, #confirmationModal {
-            position: fixed;
+        .input-control:focus {
+            border-color: var(--accent-teal);
+        }
+
+        textarea.input-control {
+            resize: vertical;
+            min-height: 68px;
+        }
+
+        /* ==========================================================================
+           UNIFIED ADMIN SHELL (SIDEBAR + MAIN DASHBOARD)
+           ========================================================================== */
+        .admin-shell {
+            display: grid;
+            grid-template-columns: 350px minmax(0, 1fr);
+            flex: 1;
+            min-height: calc(100vh - 73px);
+        }
+
+        @media (max-width: 980px) {
+            .admin-shell {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .panel-section {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-heading {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-primary);
+            background: var(--accent-teal-soft);
+            border-left: 3px solid var(--accent-orange);
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dropzone {
+            border: 2px dashed var(--border-strong);
+            background: var(--bg-input);
+            border-radius: 8px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--accent-orange);
+            background: var(--accent-orange-soft);
+        }
+
+        .dropzone-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--accent-teal);
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .dropzone-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .encrypt-toggle-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .encrypt-toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .encrypt-toggle-row input[type="checkbox"] {
+            accent-color: var(--accent-orange);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* Storage Quota Bar in Sidebar */
+        .quota-bar-track {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .quota-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-teal), var(--accent-orange));
+            transition: width 0.25s ease;
+        }
+
+        .quota-meta-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Main Unified Workspace */
+        .workspace {
+            padding: 22px 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        /* KPI Strip */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 14px;
+        }
+
+        .kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--accent-teal);
+            border-radius: 10px;
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-card.orange-accent {
+            border-top-color: var(--accent-orange);
+        }
+
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .kpi-value {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .kpi-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Vault Registry Card */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .card-header h2 {
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-badge {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--accent-teal-soft);
+            color: var(--accent-teal);
+            border: 1px solid var(--border-strong);
+            font-weight: 700;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-bar .search-box {
+            flex: 1 1 260px;
+        }
+
+        .filter-bar select {
+            width: auto;
+            min-width: 165px;
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            max-height: 540px;
+        }
+
+        table.vault-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        table.vault-table thead th {
+            position: sticky;
             top: 0;
-            left: 0;
-            height: 100vh;
-            width: 100vw;
-            border-radius: 0;
-            padding: 0 !important;
-            background-color: #0000001f;
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-weight: 700;
+            text-align: left;
+            padding: 11px 14px;
+            border-bottom: 2px solid var(--accent-teal);
+            white-space: nowrap;
+            z-index: 2;
         }
 
-        #passwordModal .password-modal-actual {
-            display: flex;
-            flex-flow: column;
-            justify-content: center;
+        table.vault-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        table.vault-table tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        table.vault-table tbody tr:hover td {
+            color: var(--text-primary);
+        }
+
+        .file-name-cell {
+            font-weight: 700;
+            color: var(--text-primary);
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-desc-cell {
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .badge-pill {
+            display: inline-flex;
             align-items: center;
-            height: 100vh;
-            width: 100%;
-            background-color: #fff;
-            padding: 30px;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
         }
 
-        #confirmationModal .confirmation-modal-actual {
+        .badge-encrypted {
+            background: var(--accent-orange-soft);
+            color: var(--accent-orange);
+            border: 1px solid var(--accent-orange);
+        }
+
+        .badge-plain {
+            background: var(--accent-teal-soft);
+            color: var(--accent-teal);
+            border: 1px solid var(--accent-teal);
+        }
+
+        .action-group {
             display: flex;
-            flex-flow: column;
-            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 16px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* ==========================================================================
+           MODALS: PREVIEW & TEXT EDITOR, PASSWORD PROMPT, CONFIRMATION
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 12, 0.82);
+            z-index: 1000;
+            display: flex;
             align-items: center;
-            height: 100vh;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-backdrop.hidden {
+            display: none !important;
+        }
+
+        .modal-dialog {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-top: 3px solid var(--accent-orange);
+            border-radius: 12px;
             width: 100%;
-            background-color: #fff;
-            padding: 30px;
-        }
-
-        #confirmationModal .confirmation-modal-actual .confirmation-modal-actual-confirmations{
+            max-width: 420px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
             display: flex;
-            flex-flow: row;
+            flex-direction: column;
+            gap: 14px;
         }
 
-        @media (max-width: 900px) {
-            table thead tr th:nth-child(2), table tbody tr td:nth-child(2), table thead tr th:nth-child(4), table tbody tr td:nth-child(4), table thead tr th:nth-child(5), table tbody tr td:nth-child(5) {
-                display: none;
-            }
-            tr {
-                border-bottom: 1px solid #000;
-            }
-            th, td {
-                max-width: 50px;
-                font-size: 14px;
-                border-bottom: none;
-            }
+        .modal-dialog h3 {
+            font-size: 1.05rem;
+            color: var(--text-primary);
         }
 
+        .modal-dialog p {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* Full-Screen Preview & Text Editor Modal */
+        .preview-shell {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-app);
+            z-index: 950;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-shell.hidden {
+            display: none !important;
+        }
+
+        .preview-toolbar {
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .preview-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .preview-title-group strong {
+            font-size: 0.96rem;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .preview-toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preview-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .text-editor-area {
+            flex: 1;
+            width: 100%;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: none;
+            outline: none;
+            padding: 18px 22px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            resize: none;
+            tab-size: 4;
+        }
+
+        .editor-statusbar {
+            background: var(--bg-sidebar);
+            border-top: 1px solid var(--border);
+            padding: 6px 20px;
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .media-preview-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            padding: 20px;
+            background: var(--bg-app);
+        }
+
+        .media-preview-stage img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .media-preview-stage iframe {
+            width: 100%;
+            height: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: var(--accent-teal);
+            border: 1px solid var(--accent-orange);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            animation: fadeSlide 0.2s ease;
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
     </style>
 </head>
 <body>
-    <header>
-        <div class="logo">
-            <img alt="EnigmaWeb Logo" src="EnigmaWeb.jpg">
-            <h1>EnigmaWeb</h1>
-        </div>
-        <div class="database-controls">
-            <div>
-                <button id="exportBtn">Export Database</button>
-                <button id="importBtn">Import Database</button>
-                <input type="file" id="importFile" accept=".idb" class="hidden">
+    <!-- Top Unified Admin Bar -->
+    <header class="topbar">
+        <div class="brand">
+            <!-- Custom SVG Logo recreated from EnigmaWeb.jpg -->
+            <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EnigmaWeb Logo">
+                <defs>
+                    <radialGradient id="ewSunburst" cx="50%" cy="46%" r="65%">
+                        <stop offset="0%" stop-color="#ff8c24"/>
+                        <stop offset="55%" stop-color="#f26716"/>
+                        <stop offset="100%" stop-color="#c94708"/>
+                    </radialGradient>
+                </defs>
+                <!-- Orange Sunburst Background -->
+                <rect width="120" height="120" fill="url(#ewSunburst)"/>
+                <!-- Sunburst Rays -->
+                <g fill="#ff9e3d" opacity="0.45">
+                    <polygon points="60,52 0,0 24,0"/>
+                    <polygon points="60,52 46,0 74,0"/>
+                    <polygon points="60,52 96,0 120,0"/>
+                    <polygon points="60,52 120,28 120,56"/>
+                    <polygon points="60,52 120,84 120,112"/>
+                    <polygon points="60,52 0,84 0,112"/>
+                    <polygon points="60,52 0,28 0,56"/>
+                </g>
+                <!-- Spiderweb Spokes & Concentric Rings -->
+                <g stroke="#0b1014" stroke-width="1.4" fill="none" opacity="0.85">
+                    <line x1="60" y1="50" x2="10" y2="0"/>
+                    <line x1="60" y1="50" x2="42" y2="0"/>
+                    <line x1="60" y1="50" x2="78" y2="0"/>
+                    <line x1="60" y1="50" x2="110" y2="0"/>
+                    <line x1="60" y1="50" x2="120" y2="38"/>
+                    <line x1="60" y1="50" x2="0" y2="38"/>
+                    <line x1="60" y1="50" x2="120" y2="78"/>
+                    <line x1="60" y1="50" x2="0" y2="78"/>
+                    <!-- Web Arches -->
+                    <path d="M12,14 Q30,22 44,12 Q60,22 76,12 Q90,22 108,14"/>
+                    <path d="M4,34 Q26,42 46,30 Q60,40 74,30 Q94,42 116,34"/>
+                    <path d="M0,56 Q22,62 40,50 M80,50 Q98,62 120,56"/>
+                </g>
+                <!-- Central Orange Halo Behind Turret -->
+                <circle cx="60" cy="56" r="33" fill="#f76b15" stroke="#0b1014" stroke-width="1.5"/>
+                <!-- Pedestal Base -->
+                <polygon points="41,77 79,77 84,104 36,104" fill="#2c6f85" stroke="#0b1014" stroke-width="2.6" stroke-linejoin="round"/>
+                <circle cx="60" cy="90" r="9.5" fill="#f47118" stroke="#0b1014" stroke-width="2.2"/>
+                <rect x="29" y="104" width="62" height="16" rx="2" fill="#327a91" stroke="#0b1014" stroke-width="2.8"/>
+                <line x1="31" y1="108" x2="89" y2="108" stroke="#9ad1e0" stroke-width="2"/>
+                <!-- Side Dial Knobs -->
+                <rect x="28" y="45" width="7" height="16" rx="1.5" fill="#1b4352" stroke="#0b1014" stroke-width="2"/>
+                <rect x="85" y="45" width="7" height="16" rx="1.5" fill="#1b4352" stroke="#0b1014" stroke-width="2"/>
+                <!-- Main Turret Camera Housing -->
+                <rect x="34" y="30" width="52" height="47" rx="4" fill="#2f758c" stroke="#0b1014" stroke-width="2.8"/>
+                <rect x="38" y="34" width="44" height="39" rx="2" fill="#3a869e" stroke="#0b1014" stroke-width="1.5"/>
+                <!-- Corner Indicator Dots -->
+                <circle cx="80" cy="36" r="1.7" fill="#f7c948"/>
+                <circle cx="42" cy="65" r="1.7" fill="#f7c948"/>
+                <circle cx="42" cy="70" r="1.7" fill="#f7c948"/>
+                <circle cx="78" cy="65" r="1.7" fill="#f7c948"/>
+                <circle cx="78" cy="70" r="1.7" fill="#f7c948"/>
+                <rect x="53" y="65" width="14" height="7" fill="#183b47" stroke="#0b1014" stroke-width="1.5"/>
+                <!-- Camera Lens Ring & Glowing Orange Aperture -->
+                <circle cx="60" cy="51" r="16" fill="#4aa0ba" stroke="#0b1014" stroke-width="2.4"/>
+                <circle cx="60" cy="51" r="11.5" fill="#f56e14" stroke="#0b1014" stroke-width="3"/>
+                <!-- Spider Legs Emerging from Lens Bezel -->
+                <g fill="#101820" stroke="#06090c" stroke-width="1.4" stroke-linejoin="round">
+                    <!-- Left Top Leg -->
+                    <path d="M51,42 L39,25 L26,33 L21,54 L25,53 L30,36 L39,30 L49,44 Z"/>
+                    <!-- Right Top Leg -->
+                    <path d="M69,42 L81,25 L94,33 L99,54 L95,53 L90,36 L81,30 L71,44 Z"/>
+                    <!-- Left Mid Leg -->
+                    <path d="M48,48 L24,42 L15,64 L14,92 L18,91 L20,66 L27,47 L48,51 Z"/>
+                    <!-- Right Mid Leg -->
+                    <path d="M72,48 L96,42 L105,64 L106,92 L102,91 L100,66 L93,47 L72,51 Z"/>
+                    <!-- Left Lower Leg -->
+                    <path d="M49,54 L29,56 L22,82 L24,104 L27,102 L26,83 L33,60 L49,57 Z"/>
+                    <!-- Right Lower Leg -->
+                    <path d="M71,54 L91,56 L98,82 L96,104 L93,102 L94,83 L87,60 L71,57 Z"/>
+                </g>
+            </svg>
+
+            <div class="brand-text">
+                <h1>EnigmaWeb <span class="brand-pill">AES-256 Vault Admin</span></h1>
+                <p>Unified Local-First Encrypted File Vault, Text Editor &amp; IndexedDB Store</p>
             </div>
+        </div>
+
+        <div class="topbar-actions">
+            <button type="button" class="btn btn-secondary" id="exportBtn">Export Vault (.idb)</button>
+            <button type="button" class="btn btn-secondary" id="importBtn">Import Vault (.idb)</button>
+            <input type="file" id="importFile" accept=".idb,.json,application/json" hidden>
+
+            <button type="button" class="btn btn-secondary" id="themeToggleBtn" aria-label="Toggle Light and Dark Theme">
+                <span id="themeIcon">☀</span>
+                <span id="themeLabel">Light Mode</span>
+            </button>
         </div>
     </header>
-    <section id="tabs">
-        <div>
-            <button id="viewerBtn" class="">Add</button>
-            <button id="adderBtn" class="active">Files</button>
-        </div>
-    </section>
-    <div id="statusMessage" class="status"></div>
-    <section id="tab1">
-        <div class="card">
-            <h2>Add New File</h2>
-            <div class="controls">
-                <input type="file" id="fileInput">
-            </div>
-            <div>
-                <input type="text" id="fileName" placeholder="Custom file name">
-                <textarea id="fileDescription" placeholder="File description"></textarea>
-                <div class="password-box">
-                    <input type="checkbox" id="encryptCheckbox">
-                    <label for="encryptCheckbox">Encrypt with password?</label>
-                    <input type="password" id="encryptPassword" placeholder="Encryption password" class="hidden">
+
+    <!-- Unified Admin Shell -->
+    <div class="admin-shell">
+        <!-- Left Sidebar: File Ingestion & Storage Telemetry -->
+        <aside class="sidebar">
+            <div class="panel-section">
+                <div class="section-heading">
+                    <span>1. Vault File Ingestion</span>
+                    <span>WebCrypto</span>
                 </div>
-                <button id="addFileBtn">Add File</button>
+
+                <div class="dropzone" id="fileDropzone" tabindex="0" role="button" aria-label="Select or Drop File">
+                    <div class="dropzone-title" id="dropzoneTitle">Click or Drop Any File Here</div>
+                    <div class="dropzone-sub" id="dropzoneSub">Supports text files, code, images, PDFs &amp; binary archives</div>
+                    <input type="file" id="fileInput" hidden>
+                </div>
+
+                <div class="field-group">
+                    <label for="fileName">Custom Vault File Name</label>
+                    <input type="text" id="fileName" class="input-control" placeholder="e.g., notes.md or config.json">
+                </div>
+
+                <div class="field-group">
+                    <label for="fileDescription">File Description / Metadata Note</label>
+                    <textarea id="fileDescription" class="input-control" placeholder="Optional description or tags..."></textarea>
+                </div>
+
+                <div class="encrypt-toggle-box">
+                    <label class="encrypt-toggle-row" for="encryptCheckbox">
+                        <input type="checkbox" id="encryptCheckbox">
+                        <span>Encrypt with AES-256-GCM Password</span>
+                    </label>
+                    <input type="password" id="encryptPassword" class="input-control hidden" placeholder="Enter encryption passphrase">
+                </div>
+
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-primary" id="addFileBtn" style="flex:1;">Store in Vault</button>
+                    <button type="button" class="btn btn-secondary" id="newTextFileBtn" title="Create a new editable text file directly in the vault">+ New Text</button>
+                </div>
             </div>
-        </div>
-    </section>
-    <section id="tab2">
-        <div class="card">
-            <div class="search-container">
-                <input type="text" id="searchInput" placeholder="Search by name or description...">
+
+            <!-- Browser Storage Quota & Capacity Panel -->
+            <div class="panel-section">
+                <div class="section-heading">
+                    <span>2. Storage &amp; Quota Monitor</span>
+                    <span id="quotaPercentBadge">0%</span>
+                </div>
+
+                <div class="quota-bar-track">
+                    <div class="quota-bar-fill" id="quotaBarFill"></div>
+                </div>
+
+                <div class="quota-meta-row">
+                    <span>Vault Payload:</span>
+                    <strong id="sidebarVaultSize">0 B</strong>
+                </div>
+                <div class="quota-meta-row">
+                    <span>Origin Storage Used:</span>
+                    <strong id="sidebarQuotaUsed">Calculating...</strong>
+                </div>
+                <div class="quota-meta-row">
+                    <span>Available Browser Quota:</span>
+                    <strong id="sidebarQuotaTotal">Calculating...</strong>
+                </div>
+                <div class="quota-meta-row">
+                    <span>Vault Item / Quote Count:</span>
+                    <strong id="sidebarItemCount">0 items</strong>
+                </div>
             </div>
-            <div id="fileTableContainer">
-                <table id="fileTable">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Description</th>
-                            <th>Type</th>
-                            <th>Size</th>
-                            <th>Encrypted</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="fileTableBody">
-                        <!-- Files will be added here -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-    <div id="previewModal" class="card hidden">
-        <div class="previewToolbar">
-            <button id="closePreviewBtn">Close Preview</button>
-        </div>
-        <div id="previewContainer" class="preview-container"></div>
+        </aside>
+
+        <!-- Right Unified Dashboard Workspace -->
+        <main class="workspace">
+            <!-- KPI Summary Strip -->
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Vault Files / Quote Count</div>
+                    <div class="kpi-value" id="kpiTotalFiles">0</div>
+                    <div class="kpi-sub" id="kpiFilteredSub">0 visible in current view</div>
+                </div>
+                <div class="kpi-card orange-accent">
+                    <div class="kpi-label">Encrypted vs. Plaintext</div>
+                    <div class="kpi-value" id="kpiEncryptedSplit">0 / 0</div>
+                    <div class="kpi-sub">AES-256-GCM (PBKDF2 100k)</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Vault Payload</div>
+                    <div class="kpi-value" id="kpiVaultPayload">0 B</div>
+                    <div class="kpi-sub" id="kpiTextCountSub">0 editable text files</div>
+                </div>
+                <div class="kpi-card orange-accent">
+                    <div class="kpi-label">Storage Quota Remaining</div>
+                    <div class="kpi-value" id="kpiQuotaRemaining">—</div>
+                    <div class="kpi-sub" id="kpiQuotaSummarySub">IndexedDB local persistence</div>
+                </div>
+            </section>
+
+            <!-- Unified Vault Registry & Search Inspector -->
+            <section class="card" style="flex:1;">
+                <div class="card-header">
+                    <h2>Encrypted Vault Registry</h2>
+                    <span class="card-badge" id="registryCountBadge">0 records</span>
+                </div>
+
+                <div class="filter-bar">
+                    <input type="text" id="searchInput" class="input-control search-box" placeholder="Search vault files by name, description, or MIME type...">
+                    <select id="encryptionFilterSelect" class="input-control" aria-label="Filter by encryption state">
+                        <option value="all">All Encryption States</option>
+                        <option value="encrypted">Encrypted Only</option>
+                        <option value="plain">Unencrypted Only</option>
+                        <option value="text">Editable Text Files</option>
+                    </select>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="vault-table" id="fileTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Type</th>
+                                <th>Size</th>
+                                <th>Security</th>
+                                <th>Added</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fileTableBody">
+                            <tr><td colspan="7"><div class="empty-state">Vault is empty. Drop a file on the left or click "+ New Text" to create an editable document.</div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
     </div>
-    <div id="passwordModal" class="card hidden">
-        <div class="password-modal-actual">
-            <label for="password">Enter decryption password:</label><br>
-            <input type="password" id="password" name="password">
-            <input type="submit" id="submit-password" value="Submit">
+
+    <!-- Full-Screen Preview & Integrated Text Editor Modal -->
+    <div id="previewModal" class="preview-shell hidden" role="dialog" aria-modal="true" aria-label="File Preview and Text Editor">
+        <div class="preview-toolbar">
+            <div class="preview-title-group">
+                <span class="badge-pill badge-plain" id="previewModeBadge">PREVIEW</span>
+                <strong id="previewFileTitle">filename.txt</strong>
+            </div>
+            <div class="preview-toolbar-actions">
+                <button type="button" class="btn btn-orange btn-sm hidden" id="saveTextEditBtn">Save Changes to Vault</button>
+                <button type="button" class="btn btn-primary btn-sm" id="downloadFromPreviewBtn">Download</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="closePreviewBtn">Close</button>
+            </div>
         </div>
+        <div id="previewContainer" class="preview-body"></div>
     </div>
-    <div id="confirmationModal" class="card hidden">
-        <div class="confirmation-modal-actual">
-            <p>Are you sure you want to delete this file?</p>
-            <div class="confirmation-modal-actual-confirmations">
-                <button id="confirmationModalAccept">Yes</button>
-                <button id="confirmationModalDeny">Cancel</button>
+
+    <!-- Decryption Passphrase Modal -->
+    <div id="passwordModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Decryption Password Prompt">
+        <div class="modal-dialog">
+            <h3>Decrypt Vault File</h3>
+            <p id="passwordModalPrompt">Enter the AES-256-GCM passphrase to unlock this file.</p>
+            <input type="password" id="password" class="input-control" placeholder="Decryption password">
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelPasswordBtn">Cancel</button>
+                <button type="button" class="btn btn-orange" id="submitPasswordBtn">Unlock</button>
             </div>
         </div>
     </div>
 
+    <!-- Delete Confirmation Modal -->
+    <div id="confirmationModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Confirm Deletion">
+        <div class="modal-dialog">
+            <h3>Delete File from Vault?</h3>
+            <p id="confirmDeleteText">This file will be permanently removed from IndexedDB.</p>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="confirmationModalDeny">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmationModalAccept">Delete Permanently</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
     <script>
-        // Database setup
+        /* ==========================================================================
+           1. THEME PERSISTENCE & CONSTANTS
+           ========================================================================== */
+        const THEME_KEY = 'enigmaweb_theme_v1';
         const DB_NAME = 'SecureFileVaultDB';
         const DB_VERSION = 1;
         const STORE_NAME = 'files';
-        let db;
 
-        // DOM Elements
-        const fileInput = document.getElementById('fileInput');
-        const fileName = document.getElementById('fileName');
-        const fileDescription = document.getElementById('fileDescription');
-        const encryptCheckbox = document.getElementById('encryptCheckbox');
-        const encryptPassword = document.getElementById('encryptPassword');
-        const addFileBtn = document.getElementById('addFileBtn');
-        const fileTableBody = document.getElementById('fileTableBody');
-        const searchInput = document.getElementById('searchInput');
-        const exportBtn = document.getElementById('exportBtn');
-        const importBtn = document.getElementById('importBtn');
-        const importFile = document.getElementById('importFile');
-        const previewContainer = document.getElementById('previewContainer');
-        const previewModal = document.getElementById('previewContainer').parentElement;
-        const closePreviewBtn = document.getElementById('closePreviewBtn');
-        const statusMessage = document.getElementById('statusMessage');
-        const tabs = document.getElementById('tabs');
-        const tab1 = document.getElementById('tab1');
-        const tab1Btn = document.getElementById('viewerBtn');
-        const tab2 = document.getElementById('tab2');
-        const tab2Btn = document.getElementById('adderBtn');
-        const passwordModal = document.getElementById('passwordModal');
-        const password = document.getElementById('password');
-        const submitPassword = document.getElementById('submit-password');
-        const confirmationModal = document.getElementById('confirmationModal');
-        const confirmationModalAccept = document.getElementById('confirmationModalAccept');
-        const confirmationModalDeny = document.getElementById('confirmationModalDeny');
+        let db = null;
+        let cachedFiles = [];
+        let activePreviewContext = null; // { fileRecord, password, currentBlob, isTextEditable }
 
-        // Initialize database
+        function applyTheme(theme) {
+            const normalized = theme === 'light' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', normalized);
+            localStorage.setItem(THEME_KEY, normalized);
+
+            const iconEl = document.getElementById('themeIcon');
+            const labelEl = document.getElementById('themeLabel');
+            if (normalized === 'dark') {
+                iconEl.textContent = '☀';
+                labelEl.textContent = 'Light Mode';
+            } else {
+                iconEl.textContent = '☾';
+                labelEl.textContent = 'Dark Mode';
+            }
+        }
+
+        /* ==========================================================================
+           2. FORMATTING & TEXT FILE DETECTION HELPERS
+           ========================================================================== */
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatBytes(bytes) {
+            if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const idx = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+            const val = bytes / Math.pow(1024, idx);
+            return `${idx === 0 ? val : val.toFixed(2)} ${units[idx]}`;
+        }
+
+        function isEditableTextFile(fileRecord) {
+            const mime = (fileRecord.type || '').toLowerCase();
+            const name = (fileRecord.name || '').toLowerCase();
+            if (mime.startsWith('text/')) return true;
+            if (
+                mime.includes('json') ||
+                mime.includes('xml') ||
+                mime.includes('javascript') ||
+                mime.includes('ecmascript') ||
+                mime.includes('yaml') ||
+                mime.includes('csv') ||
+                mime.includes('svg') ||
+                mime.includes('x-sh') ||
+                mime.includes('sql')
+            ) {
+                return true;
+            }
+            const textExts = [
+                '.txt', '.md', '.markdown', '.json', '.csv', '.tsv', '.xml', '.html', '.htm',
+                '.css', '.js', '.mjs', '.ts', '.jsx', '.tsx', '.py', '.rb', '.go', '.rs',
+                '.java', '.c', '.cpp', '.h', '.hpp', '.cs', '.php', '.sh', '.bash', '.zsh',
+                '.yaml', '.yml', '.toml', '.ini', '.env', '.log', '.sql', '.svg', '.r', '.lean'
+            ];
+            return textExts.some(ext => name.endsWith(ext));
+        }
+
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast' + (isError ? ' error' : '');
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3400);
+        }
+
+        /* ==========================================================================
+           3. INDEXEDDB INITIALIZATION & STORAGE QUOTA TELEMETRY
+           ========================================================================== */
         function initDB() {
             const request = indexedDB.open(DB_NAME, DB_VERSION);
 
@@ -481,13 +1147,56 @@
             };
 
             request.onerror = function(event) {
-                showStatus('Error opening database: ' + event.target.error, 'error');
+                showToast('Error opening IndexedDB: ' + event.target.error, true);
             };
         }
 
-        // Encrypt file using Web Crypto API
-        async function encryptFile(file, password) {
-            const data = await file.arrayBuffer();
+        async function updateStorageAndQuoteTelemetry(files) {
+            const totalCount = files.length;
+            const encryptedCount = files.filter(f => f.encrypted).length;
+            const plainCount = totalCount - encryptedCount;
+            const textCount = files.filter(isEditableTextFile).length;
+            const totalVaultBytes = files.reduce((sum, f) => sum + (Number(f.size) || 0), 0);
+
+            document.getElementById('kpiTotalFiles').textContent = totalCount.toLocaleString();
+            document.getElementById('kpiEncryptedSplit').textContent = `${encryptedCount} / ${plainCount}`;
+            document.getElementById('kpiVaultPayload').textContent = formatBytes(totalVaultBytes);
+            document.getElementById('kpiTextCountSub').textContent = `${textCount} editable text file${textCount === 1 ? '' : 's'}`;
+
+            document.getElementById('sidebarVaultSize').textContent = formatBytes(totalVaultBytes);
+            document.getElementById('sidebarItemCount').textContent = `${totalCount.toLocaleString()} item${totalCount === 1 ? '' : 's'}`;
+
+            if (navigator.storage && navigator.storage.estimate) {
+                try {
+                    const estimate = await navigator.storage.estimate();
+                    const usage = estimate.usage || 0;
+                    const quota = estimate.quota || 0;
+                    const remaining = Math.max(0, quota - usage);
+                    const pct = quota > 0 ? Math.min(100, (usage / quota) * 100) : 0;
+
+                    document.getElementById('quotaPercentBadge').textContent = `${pct < 0.1 && usage > 0 ? '<0.1' : pct.toFixed(1)}%`;
+                    document.getElementById('quotaBarFill').style.width = `${Math.max(pct, usage > 0 ? 2 : 0)}%`;
+                    document.getElementById('sidebarQuotaUsed').textContent = formatBytes(usage);
+                    document.getElementById('sidebarQuotaTotal').textContent = quota > 0 ? formatBytes(quota) : 'Unlimited';
+
+                    document.getElementById('kpiQuotaRemaining').textContent = quota > 0 ? formatBytes(remaining) : 'Available';
+                    document.getElementById('kpiQuotaSummarySub').textContent = `${formatBytes(usage)} used of ${formatBytes(quota)}`;
+                } catch {
+                    document.getElementById('sidebarQuotaUsed').textContent = formatBytes(totalVaultBytes);
+                    document.getElementById('sidebarQuotaTotal').textContent = 'Browser Managed';
+                    document.getElementById('kpiQuotaRemaining').textContent = 'Active';
+                }
+            } else {
+                document.getElementById('sidebarQuotaUsed').textContent = formatBytes(totalVaultBytes);
+                document.getElementById('sidebarQuotaTotal').textContent = 'Unavailable';
+                document.getElementById('kpiQuotaRemaining').textContent = 'Active';
+            }
+        }
+
+        /* ==========================================================================
+           4. WEB CRYPTO AES-256-GCM ENCRYPTION & DECRYPTION
+           ========================================================================== */
+        async function encryptArrayBuffer(arrayBuffer, password) {
             const encoder = new TextEncoder();
             const passwordKey = await crypto.subtle.importKey(
                 'raw',
@@ -513,12 +1222,9 @@
 
             const iv = crypto.getRandomValues(new Uint8Array(12));
             const encryptedData = await crypto.subtle.encrypt(
-                {
-                    name: 'AES-GCM',
-                    iv: iv
-                },
+                { name: 'AES-GCM', iv: iv },
                 key,
-                data
+                arrayBuffer
             );
 
             return {
@@ -528,8 +1234,7 @@
             };
         }
 
-        // Decrypt file using Web Crypto API
-        async function decryptFile(encryptedFile, password) {
+        async function decryptFile(encryptedFileData, password) {
             const encoder = new TextEncoder();
             const passwordKey = await crypto.subtle.importKey(
                 'raw',
@@ -542,7 +1247,7 @@
             const key = await crypto.subtle.deriveKey(
                 {
                     name: 'PBKDF2',
-                    salt: encryptedFile.salt,
+                    salt: encryptedFileData.salt,
                     iterations: 100000,
                     hash: 'SHA-256'
                 },
@@ -554,330 +1259,508 @@
 
             try {
                 const decryptedData = await crypto.subtle.decrypt(
-                    {
-                        name: 'AES-GCM',
-                        iv: encryptedFile.iv
-                    },
+                    { name: 'AES-GCM', iv: encryptedFileData.iv },
                     key,
-                    encryptedFile.data
+                    encryptedFileData.data
                 );
-
-                return new Blob([decryptedData], { type: encryptedFile.type });
-            } catch (e) {
-                throw new Error('Decryption failed. Wrong password?');
+                return new Blob([decryptedData], { type: encryptedFileData.type || 'application/octet-stream' });
+            } catch {
+                throw new Error('Decryption failed. Verify your passphrase.');
             }
         }
 
-        // Add file to database
+        function requestPassphrase(fileNameLabel) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('passwordModal');
+                const promptEl = document.getElementById('passwordModalPrompt');
+                const inputEl = document.getElementById('password');
+                const submitBtn = document.getElementById('submitPasswordBtn');
+                const cancelBtn = document.getElementById('cancelPasswordBtn');
+
+                promptEl.textContent = `Enter the AES-256-GCM passphrase to unlock "${fileNameLabel}".`;
+                inputEl.value = '';
+                modal.classList.remove('hidden');
+                setTimeout(() => inputEl.focus(), 20);
+
+                const cleanup = (result) => {
+                    modal.classList.add('hidden');
+                    submitBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    inputEl.onkeydown = null;
+                    resolve(result);
+                };
+
+                submitBtn.onclick = () => {
+                    const val = inputEl.value;
+                    if (!val) return;
+                    cleanup(val);
+                };
+                cancelBtn.onclick = () => cleanup(null);
+                inputEl.onkeydown = (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        submitBtn.click();
+                    } else if (e.key === 'Escape') {
+                        cleanup(null);
+                    }
+                };
+            });
+        }
+
+        /* ==========================================================================
+           5. VAULT CRUD: ADD, NEW TEXT FILE, LOAD, DOWNLOAD, DELETE
+           ========================================================================== */
         async function addFile() {
+            const fileInput = document.getElementById('fileInput');
             if (!fileInput.files.length) {
-                showStatus('Please select a file', 'error');
+                showToast('Select or drop a file first.', true);
                 return;
             }
 
             const file = fileInput.files[0];
-            const name = fileName.value || file.name;
-            const description = fileDescription.value || 'No description';
-            const encrypt = encryptCheckbox.checked;
-            const password = encrypt ? encryptPassword.value : null;
+            const name = document.getElementById('fileName').value.trim() || file.name;
+            const description = document.getElementById('fileDescription').value.trim() || 'No description';
+            const encrypt = document.getElementById('encryptCheckbox').checked;
+            const pw = encrypt ? document.getElementById('encryptPassword').value : null;
 
-            if (encrypt && !password) {
-                showStatus('Password required for encryption', 'error');
+            if (encrypt && !pw) {
+                showToast('Enter an encryption passphrase.', true);
                 return;
             }
 
             try {
+                const rawBuffer = await file.arrayBuffer();
+                const mimeType = file.type || (name.endsWith('.md') ? 'text/markdown' : 'application/octet-stream');
                 let fileData;
-                let encrypted = false;
 
                 if (encrypt) {
-                    const encryptedResult = await encryptFile(file, password);
+                    const enc = await encryptArrayBuffer(rawBuffer, pw);
                     fileData = {
-                        data: encryptedResult.encryptedData,
-                        salt: encryptedResult.salt,
-                        iv: encryptedResult.iv,
-                        type: file.type,
+                        data: enc.encryptedData,
+                        salt: enc.salt,
+                        iv: enc.iv,
+                        type: mimeType,
                         encrypted: true
                     };
-                    encrypted = true;
                 } else {
                     fileData = {
-                        data: await file.arrayBuffer(),
-                        type: file.type,
+                        data: rawBuffer,
+                        type: mimeType,
                         encrypted: false
                     };
                 }
 
                 const transaction = db.transaction([STORE_NAME], 'readwrite');
                 const store = transaction.objectStore(STORE_NAME);
-
                 store.add({
-                    name: name,
-                    description: description,
-                    type: file.type,
+                    name,
+                    description,
+                    type: mimeType,
                     size: file.size,
-                    encrypted: encrypted,
-                    fileData: fileData,
+                    encrypted: encrypt,
+                    fileData,
                     createdAt: new Date()
                 });
 
-                transaction.oncomplete = function() {
-                    showStatus('File added successfully', 'success');
+                transaction.oncomplete = () => {
+                    showToast(`Stored "${name}" in vault.`);
                     resetForm();
                     loadFiles();
                 };
 
-                transaction.onerror = function(event) {
-                    showStatus('Error adding file: ' + event.target.error, 'error');
+                transaction.onerror = (e) => {
+                    showToast('Error storing file: ' + e.target.error, true);
                 };
-            } catch (error) {
-                showStatus('Error: ' + error.message, 'error');
+            } catch (err) {
+                showToast('Error: ' + err.message, true);
             }
         }
 
-        // Load files from database and display in table
-        function loadFiles(searchTerm = '') {
+        async function createNewBlankTextFile() {
+            const customName = document.getElementById('fileName').value.trim() || `untitled_${Date.now()}.txt`;
+            const description = document.getElementById('fileDescription').value.trim() || 'Created in EnigmaWeb';
+            const encrypt = document.getElementById('encryptCheckbox').checked;
+            const pw = encrypt ? document.getElementById('encryptPassword').value : null;
+
+            if (encrypt && !pw) {
+                showToast('Enter an encryption passphrase before creating an encrypted text file.', true);
+                return;
+            }
+
+            const initialText = `# ${customName}\n\n`;
+            const encoder = new TextEncoder();
+            const rawBuffer = encoder.encode(initialText).buffer;
+            const mimeType = customName.endsWith('.json') ? 'application/json' :
+                             customName.endsWith('.md') ? 'text/markdown' : 'text/plain';
+
+            let fileData;
+            if (encrypt) {
+                const enc = await encryptArrayBuffer(rawBuffer, pw);
+                fileData = {
+                    data: enc.encryptedData,
+                    salt: enc.salt,
+                    iv: enc.iv,
+                    type: mimeType,
+                    encrypted: true
+                };
+            } else {
+                fileData = {
+                    data: rawBuffer,
+                    type: mimeType,
+                    encrypted: false
+                };
+            }
+
+            const transaction = db.transaction([STORE_NAME], 'readwrite');
+            const store = transaction.objectStore(STORE_NAME);
+            const addReq = store.add({
+                name: customName,
+                description,
+                type: mimeType,
+                size: rawBuffer.byteLength,
+                encrypted: encrypt,
+                fileData,
+                createdAt: new Date()
+            });
+
+            transaction.oncomplete = () => {
+                const newId = addReq.result;
+                resetForm();
+                loadFiles(() => {
+                    openPreviewById(newId, pw);
+                });
+            };
+        }
+
+        function loadFiles(afterRenderCallback = null) {
+            if (!db) return;
             const transaction = db.transaction([STORE_NAME], 'readonly');
             const store = transaction.objectStore(STORE_NAME);
             const request = store.getAll();
 
             request.onsuccess = function() {
-                const files = request.result;
-                const tableBody = document.getElementById('fileTableBody');
-                tableBody.innerHTML = '';
-
-                files.forEach(file => {
-                    // Apply search filter
-                    if (searchTerm && 
-                        !file.name.toLowerCase().includes(searchTerm) && 
-                        !file.description.toLowerCase().includes(searchTerm)) {
-                        return;
-                    }
-
-                    const row = document.createElement('tr');
-                    
-                    // Format file size
-                    const sizeKB = Math.round(file.size / 1024);
-                    
-                    row.innerHTML = `
-                        <td>${file.name}</td>
-                        <td>${file.description}</td>
-                        <td>${file.type}</td>
-                        <td>${sizeKB} KB</td>
-                        <td>${file.encrypted ? 'Yes' : 'No'}</td>
-                        <td class="actions">
-                            <div class="file-menu-button">
-                                <button class="file-menu-actual">☰</button>
-                                <div class="file-menu">
-                                    <button class="download-btn" data-id="${file.id}">Download</button>
-                                    <button class="preview-btn" data-id="${file.id}">Preview</button>
-                                    <button class="delete-btn danger" data-id="${file.id}">Delete</button>
-                                </div>
-                            </div>
-                        </td>
-                    `;
-                    tableBody.appendChild(row);
-                });
-
-                // Attach event listeners to new buttons
-                document.querySelectorAll('.file-menu-button').forEach(btn => {
-                    var isOpened = false;
-                    btn.addEventListener('click', function(){
-                        document.querySelectorAll('.file-menu').forEach(otherMenuButtons => {
-                            otherMenuButtons.style.display = 'none';
-                        });
-                        const fileMenu = btn.querySelector('.file-menu');
-                        if(isOpened){
-                            fileMenu.style.display = 'none';
-                            isOpened = false;
-                        } else {
-                            fileMenu.style.display = 'block';
-                            isOpened = true;
-                        }
-                    });
-                });
-
-                document.querySelectorAll('.download-btn').forEach(btn => {
-                    btn.addEventListener('click', downloadFile);
-                });
-                
-                document.querySelectorAll('.preview-btn').forEach(btn => {
-                    btn.addEventListener('click', previewFile);
-                });
-                
-                document.querySelectorAll('.delete-btn').forEach(btn => {
-                    btn.addEventListener('click', deleteFile);
-                });
-
+                cachedFiles = request.result || [];
+                updateStorageAndQuoteTelemetry(cachedFiles);
+                renderVaultTable();
+                if (typeof afterRenderCallback === 'function') {
+                    afterRenderCallback();
+                }
             };
 
             request.onerror = function(event) {
-                showStatus('Error loading files: ' + event.target.error, 'error');
+                showToast('Error loading vault: ' + event.target.error, true);
             };
         }
 
-        // Download file from database
-        async function downloadFile(event) {
-            const id = Number(event.target.dataset.id);
-            const transaction = db.transaction([STORE_NAME], 'readonly');
-            const store = transaction.objectStore(STORE_NAME);
-            const request = store.get(id);
+        function renderVaultTable() {
+            const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filterMode = document.getElementById('encryptionFilterSelect').value;
+            const tableBody = document.getElementById('fileTableBody');
 
-            request.onsuccess = async function() {
-                const fileRecord = request.result;
-                let blob;
+            const visibleFiles = cachedFiles.filter(file => {
+                if (filterMode === 'encrypted' && !file.encrypted) return false;
+                if (filterMode === 'plain' && file.encrypted) return false;
+                if (filterMode === 'text' && !isEditableTextFile(file)) return false;
 
-                try {
-                    if (fileRecord.encrypted) {
-                        passwordModal.style.display = 'block';
-                        submitPassword.onclick = async function() {
-                            const pw = password.value;
-                            if(pw == ""){
-                                return;
-                            }
-                            blob = await decryptFile(fileRecord.fileData, pw);
-                            passwordModal.style.display = 'none';
-                            passBlob(fileRecord, blob);
-                        }
-                    } else {
-                        blob = new Blob([fileRecord.fileData.data], { type: fileRecord.type });
-                        passBlob(fileRecord, blob);
-                    }                    
-                } catch (error) {
-                    showStatus('Download failed: ' + error.message, 'error');
+                if (searchTerm) {
+                    const matchName = (file.name || '').toLowerCase().includes(searchTerm);
+                    const matchDesc = (file.description || '').toLowerCase().includes(searchTerm);
+                    const matchType = (file.type || '').toLowerCase().includes(searchTerm);
+                    if (!matchName && !matchDesc && !matchType) return false;
                 }
-            };
+                return true;
+            });
+
+            document.getElementById('kpiFilteredSub').textContent = `${visibleFiles.length.toLocaleString()} visible in current view`;
+            document.getElementById('registryCountBadge').textContent = `${visibleFiles.length.toLocaleString()} record${visibleFiles.length === 1 ? '' : 's'}`;
+
+            if (visibleFiles.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7"><div class="empty-state">${
+                    cachedFiles.length === 0
+                        ? 'Vault is empty. Drop a file on the left or click "+ New Text" to create an editable document.'
+                        : 'No vault files match your active search or filter criteria.'
+                }</div></td></tr>`;
+                return;
+            }
+
+            tableBody.innerHTML = visibleFiles.map(file => {
+                const editable = isEditableTextFile(file);
+                const previewLabel = editable ? 'Preview / Edit' : 'Preview';
+                const createdLabel = file.createdAt ? new Date(file.createdAt).toLocaleDateString() : '—';
+                const securityBadge = file.encrypted
+                    ? '<span class="badge-pill badge-encrypted">AES-256</span>'
+                    : '<span class="badge-pill badge-plain">Plaintext</span>';
+
+                return `
+                    <tr>
+                        <td class="file-name-cell" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</td>
+                        <td class="file-desc-cell" title="${escapeHtml(file.description)}">${escapeHtml(file.description)}</td>
+                        <td>${escapeHtml(file.type || 'binary')}</td>
+                        <td>${formatBytes(file.size)}</td>
+                        <td>${securityBadge}</td>
+                        <td>${createdLabel}</td>
+                        <td>
+                            <div class="action-group">
+                                <button type="button" class="btn btn-primary btn-sm preview-btn" data-id="${file.id}">${previewLabel}</button>
+                                <button type="button" class="btn btn-secondary btn-sm download-btn" data-id="${file.id}">Download</button>
+                                <button type="button" class="btn btn-danger delete-btn" data-id="${file.id}">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tableBody.querySelectorAll('.preview-btn').forEach(btn => {
+                btn.addEventListener('click', () => openPreviewById(Number(btn.dataset.id)));
+            });
+            tableBody.querySelectorAll('.download-btn').forEach(btn => {
+                btn.addEventListener('click', () => downloadFileById(Number(btn.dataset.id)));
+            });
+            tableBody.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteFileById(Number(btn.dataset.id)));
+            });
         }
 
-        //Create blob to auto download file
-        function passBlob(fileRecord, blob){
+        async function downloadFileById(id) {
+            const fileRecord = cachedFiles.find(f => f.id === id);
+            if (!fileRecord) return;
+
+            try {
+                let blob;
+                if (fileRecord.encrypted) {
+                    const pw = await requestPassphrase(fileRecord.name);
+                    if (!pw) return;
+                    blob = await decryptFile(fileRecord.fileData, pw);
+                } else {
+                    blob = new Blob([fileRecord.fileData.data], { type: fileRecord.type });
+                }
+                triggerBlobDownload(fileRecord.name, blob);
+            } catch (err) {
+                showToast('Download failed: ' + err.message, true);
+            }
+        }
+
+        function triggerBlobDownload(filename, blob) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = fileRecord.name;
+            a.download = filename;
             document.body.appendChild(a);
             a.click();
             setTimeout(() => {
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-            }, 100);
+            }, 150);
         }
 
-        // Preview file in browser
-        async function previewFile(event) {
-            const id = Number(event.target.dataset.id);
-            const transaction = db.transaction([STORE_NAME], 'readonly');
-            const store = transaction.objectStore(STORE_NAME);
-            const request = store.get(id);
+        function deleteFileById(id) {
+            const fileRecord = cachedFiles.find(f => f.id === id);
+            if (!fileRecord) return;
 
-            request.onsuccess = async function() {
-                const fileRecord = request.result;
-                previewContainer.innerHTML = '';
-                let blob;
+            const modal = document.getElementById('confirmationModal');
+            document.getElementById('confirmDeleteText').textContent = `Permanently delete "${fileRecord.name}" from IndexedDB?`;
+            modal.classList.remove('hidden');
 
-                try {
-                    if (fileRecord.encrypted) {
-                        passwordModal.style.display = 'block';
-                        submitPassword.onclick = async function() {
-                            const pw = password.value;
-                            if(pw == ""){
-                                return;
-                            }
-                            blob = await decryptFile(fileRecord.fileData, pw);
-                            passwordModal.style.display = 'none';
-                            prepForPreview(fileRecord, blob);
-                        }
-                        blob = await decryptFile(fileRecord.fileData, password);
-                    } else {
-                        blob = new Blob([fileRecord.fileData.data], { type: fileRecord.type });
-                        prepForPreview(fileRecord, blob);
-                    }
-                } catch (error) {
-                    showStatus('Preview failed: ' + error.message, 'error');
-                }
+            document.getElementById('confirmationModalAccept').onclick = () => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const store = transaction.objectStore(STORE_NAME);
+                const req = store.delete(id);
+
+                req.onsuccess = () => {
+                    modal.classList.add('hidden');
+                    showToast(`Deleted "${fileRecord.name}".`);
+                    loadFiles();
+                };
+                req.onerror = (e) => {
+                    modal.classList.add('hidden');
+                    showToast('Delete failed: ' + e.target.error, true);
+                };
+            };
+
+            document.getElementById('confirmationModalDeny').onclick = () => {
+                modal.classList.add('hidden');
             };
         }
 
-        // Create blob to preview file
-        function prepForPreview(fileRecord, blob){
-            const url = URL.createObjectURL(blob);
-            if (fileRecord.type.startsWith('image/')) {
-                const img = document.createElement('img');
-                img.src = url;
-                img.style.maxWidth = '100%';
-                previewContainer.appendChild(img);
-            } else if (fileRecord.type.startsWith('text/') || fileRecord.type.includes('pdf')) {
-                const iframe = document.createElement('iframe');
-                iframe.src = url;
-                iframe.style.width = '100%';
-                iframe.style.height = 'calc(100vh - 30px)';
-                previewContainer.appendChild(iframe);
-            } else {
-                previewContainer.textContent = `Preview not available for ${fileRecord.type} files. Opened in new tab.`;
-                window.open(url, '_blank');
+        /* ==========================================================================
+           6. PREVIEW & INTEGRATED TEXT EDITOR (WITH RE-ENCRYPTION ON SAVE)
+           ========================================================================== */
+        async function openPreviewById(id, preUnlockedPassword = null) {
+            const fileRecord = cachedFiles.find(f => f.id === id);
+            if (!fileRecord) return;
+
+            try {
+                let blob;
+                let activePassword = preUnlockedPassword;
+
+                if (fileRecord.encrypted) {
+                    if (!activePassword) {
+                        activePassword = await requestPassphrase(fileRecord.name);
+                        if (!activePassword) return;
+                    }
+                    blob = await decryptFile(fileRecord.fileData, activePassword);
+                } else {
+                    blob = new Blob([fileRecord.fileData.data], { type: fileRecord.type });
+                }
+
+                const editable = isEditableTextFile(fileRecord);
+                activePreviewContext = {
+                    fileRecord,
+                    password: activePassword,
+                    currentBlob: blob,
+                    isTextEditable: editable
+                };
+
+                const modal = document.getElementById('previewModal');
+                const container = document.getElementById('previewContainer');
+                const modeBadge = document.getElementById('previewModeBadge');
+                const saveBtn = document.getElementById('saveTextEditBtn');
+                document.getElementById('previewFileTitle').textContent = fileRecord.name;
+                container.innerHTML = '';
+
+                if (editable) {
+                    const textContent = await blob.text();
+                    modeBadge.textContent = fileRecord.encrypted ? 'TEXT EDITOR (AES-256)' : 'TEXT EDITOR';
+                    modeBadge.className = fileRecord.encrypted ? 'badge-pill badge-encrypted' : 'badge-pill badge-plain';
+                    saveBtn.classList.remove('hidden');
+
+                    const textarea = document.createElement('textarea');
+                    textarea.id = 'vaultTextEditorArea';
+                    textarea.className = 'text-editor-area';
+                    textarea.value = textContent;
+                    textarea.spellcheck = false;
+
+                    const statusbar = document.createElement('div');
+                    statusbar.className = 'editor-statusbar';
+
+                    const updateCounts = () => {
+                        const val = textarea.value;
+                        const lines = val.split('\n').length;
+                        const bytes = new TextEncoder().encode(val).byteLength;
+                        statusbar.innerHTML = `<span>Lines: <strong>${lines.toLocaleString()}</strong> &middot; Characters: <strong>${val.length.toLocaleString()}</strong> &middot; Size: <strong>${formatBytes(bytes)}</strong></span><span>${fileRecord.encrypted ? 'Saves re-encrypted with AES-256-GCM' : 'Direct IndexedDB write'}</span>`;
+                    };
+                    textarea.addEventListener('input', updateCounts);
+                    updateCounts();
+
+                    container.appendChild(textarea);
+                    container.appendChild(statusbar);
+                    modal.classList.remove('hidden');
+                    setTimeout(() => textarea.focus(), 20);
+                } else {
+                    modeBadge.textContent = fileRecord.encrypted ? 'DECRYPTED PREVIEW' : 'PREVIEW';
+                    modeBadge.className = fileRecord.encrypted ? 'badge-pill badge-encrypted' : 'badge-pill badge-plain';
+                    saveBtn.classList.add('hidden');
+
+                    const stage = document.createElement('div');
+                    stage.className = 'media-preview-stage';
+                    const url = URL.createObjectURL(blob);
+
+                    if ((fileRecord.type || '').startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = url;
+                        img.alt = fileRecord.name;
+                        stage.appendChild(img);
+                    } else if ((fileRecord.type || '').includes('pdf')) {
+                        const iframe = document.createElement('iframe');
+                        iframe.src = url;
+                        stage.appendChild(iframe);
+                    } else {
+                        stage.innerHTML = `<div class="empty-state">Binary preview not supported for <strong>${escapeHtml(fileRecord.type || 'unknown')}</strong>. Use the Download button above to open locally.</div>`;
+                    }
+
+                    container.appendChild(stage);
+                    modal.classList.remove('hidden');
+                }
+            } catch (err) {
+                showToast('Preview failed: ' + err.message, true);
             }
-            previewModal.classList.remove('hidden');
         }
 
-        // Delete file from database
-        function deleteFile(event) {
-            const id = Number(event.target.dataset.id);
-            confirmationModal.style.display = 'flex';
-            confirmationModalAccept.onclick = function() {
+        async function saveEditedTextFile() {
+            if (!activePreviewContext || !activePreviewContext.isTextEditable) return;
+            const textarea = document.getElementById('vaultTextEditorArea');
+            if (!textarea) return;
+
+            const updatedText = textarea.value;
+            const encoder = new TextEncoder();
+            const rawBuffer = encoder.encode(updatedText).buffer;
+            const { fileRecord, password: activePassword } = activePreviewContext;
+
+            try {
+                let updatedFileData;
+                if (fileRecord.encrypted) {
+                    const enc = await encryptArrayBuffer(rawBuffer, activePassword);
+                    updatedFileData = {
+                        data: enc.encryptedData,
+                        salt: enc.salt,
+                        iv: enc.iv,
+                        type: fileRecord.type,
+                        encrypted: true
+                    };
+                } else {
+                    updatedFileData = {
+                        data: rawBuffer,
+                        type: fileRecord.type,
+                        encrypted: false
+                    };
+                }
+
+                const updatedRecord = Object.assign({}, fileRecord, {
+                    size: rawBuffer.byteLength,
+                    fileData: updatedFileData
+                });
+
                 const transaction = db.transaction([STORE_NAME], 'readwrite');
                 const store = transaction.objectStore(STORE_NAME);
-                const request = store.delete(id);
+                store.put(updatedRecord);
 
-                request.onsuccess = function() {
-                    confirmationModal.style.display = 'none';
-                    showStatus('File deleted', 'success');
+                transaction.oncomplete = () => {
+                    activePreviewContext.fileRecord = updatedRecord;
+                    activePreviewContext.currentBlob = new Blob([rawBuffer], { type: fileRecord.type });
+                    showToast(`Saved changes to "${fileRecord.name}" (${formatBytes(rawBuffer.byteLength)}).`);
                     loadFiles();
                 };
 
-                request.onerror = function(event) {
-                    confirmationModal.style.display = 'none';
-                    showStatus('Delete failed: ' + event.target.error, 'error');
+                transaction.onerror = (e) => {
+                    showToast('Save failed: ' + e.target.error, true);
                 };
-            }
-            confirmationModalDeny.onclick = function() {
-                confirmationModal.style.display = 'none';
+            } catch (err) {
+                showToast('Error saving text: ' + err.message, true);
             }
         }
 
-        // Export entire database
+        /* ==========================================================================
+           7. VAULT EXPORT & IMPORT (.idb JSON ARCHIVE)
+           ========================================================================== */
         function exportDB() {
             const transaction = db.transaction([STORE_NAME], 'readonly');
             const store = transaction.objectStore(STORE_NAME);
             const request = store.getAll();
 
             request.onsuccess = function() {
-                const files = request.result;
-		var dataStr = JSON.stringify(files);
-		var dataStrJSON = JSON.parse(dataStr);
-		var fileCounter = 0;
-		files.forEach(file => {
-                        const arrayBuffer = file.fileData.data;
-			var base64String = btoa(String.fromCharCode.apply(null, new Uint8Array(arrayBuffer)));
-			dataStrJSON[fileCounter].fileData.data = base64String;
-			fileCounter++;
+                const files = request.result || [];
+                const serialized = files.map(file => {
+                    const bytes = new Uint8Array(file.fileData.data);
+                    let binary = '';
+                    for (let i = 0; i < bytes.byteLength; i++) {
+                        binary += String.fromCharCode(bytes[i]);
+                    }
+                    const cloned = Object.assign({}, file, {
+                        fileData: Object.assign({}, file.fileData, {
+                            data: btoa(binary),
+                            salt: file.fileData.salt ? Array.from(file.fileData.salt) : undefined,
+                            iv: file.fileData.iv ? Array.from(file.fileData.iv) : undefined
+                        })
+                    });
+                    return cloned;
                 });
-		dataStr = JSON.stringify(dataStrJSON);
-                const blob = new Blob([dataStr], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `SecureVault-Backup-${new Date().toISOString().slice(0, 10)}.idb`;
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(() => {
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                }, 100);
-		//console.log(dataStr);
+
+                const blob = new Blob([JSON.stringify(serialized)], { type: 'application/json' });
+                triggerBlobDownload(`EnigmaWeb-Vault-${new Date().toISOString().slice(0, 10)}.idb`, blob);
+                showToast(`Exported ${files.length} vault file(s).`);
             };
         }
 
-        // Import database from file
         function importDB(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -885,102 +1768,141 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const files = JSON.parse(e.target.result);
-		    //console.log(files);
-                    if (!Array.isArray(files)) throw new Error('Invalid file format');
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error('Invalid .idb backup format.');
 
                     const transaction = db.transaction([STORE_NAME], 'readwrite');
                     const store = transaction.objectStore(STORE_NAME);
-                    
-                    // Clear existing data
                     store.clear();
-                    
-                    files.forEach(file => {
-			const base64String = file.fileData.data;
-			const arrayBuffer = Uint8Array.from(atob(base64String), c => c.charCodeAt(0));
-			file.fileData.data = arrayBuffer;
-                        store.add(file);
+
+                    imported.forEach(item => {
+                        const binary = atob(item.fileData.data);
+                        const bytes = new Uint8Array(binary.length);
+                        for (let i = 0; i < binary.length; i++) {
+                            bytes[i] = binary.charCodeAt(i);
+                        }
+                        item.fileData.data = bytes;
+                        if (Array.isArray(item.fileData.salt)) {
+                            item.fileData.salt = new Uint8Array(item.fileData.salt);
+                        }
+                        if (Array.isArray(item.fileData.iv)) {
+                            item.fileData.iv = new Uint8Array(item.fileData.iv);
+                        }
+                        store.add(item);
                     });
 
-                    transaction.oncomplete = function() {
-                        showStatus('Database imported successfully', 'success');
+                    transaction.oncomplete = () => {
+                        showToast(`Imported ${imported.length} file(s) into EnigmaWeb vault.`);
                         loadFiles();
-                        importFile.value = ''; // Reset input
+                        event.target.value = '';
                     };
 
-                    transaction.onerror = function(event) {
-                        showStatus('Import failed: ' + event.target.error, 'error');
+                    transaction.onerror = (err) => {
+                        showToast('Import failed: ' + err.target.error, true);
                     };
-                } catch (error) {
-                    showStatus('Import error: ' + error.message, 'error');
+                } catch (err) {
+                    showToast('Import error: ' + err.message, true);
                 }
             };
             reader.readAsText(file);
         }
 
-        // Helper functions
         function resetForm() {
-            fileInput.value = '';
-            fileName.value = '';
-            fileDescription.value = '';
-            encryptCheckbox.checked = false;
-            encryptPassword.classList.add('hidden');
-            encryptPassword.value = '';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('fileName').value = '';
+            document.getElementById('fileDescription').value = '';
+            document.getElementById('encryptCheckbox').checked = false;
+            document.getElementById('encryptPassword').classList.add('hidden');
+            document.getElementById('encryptPassword').value = '';
+            document.getElementById('dropzoneTitle').textContent = 'Click or Drop Any File Here';
+            document.getElementById('dropzoneSub').textContent = 'Supports text files, code, images, PDFs & binary archives';
         }
 
-        function showStatus(message, type = 'info') {
-            statusMessage.textContent = message;
-            statusMessage.className = 'status ' + type;
-            statusMessage.style.padding = '10px';
-            statusMessage.style.marginBottom = '10px';
-            setTimeout(() => {
-                statusMessage.textContent = '';
-                statusMessage.className = 'status';
-                statusMessage.style.padding = '';
-                statusMessage.style.marginBottom = '';
-            }, 3000);
-        }
+        /* ==========================================================================
+           8. INITIALIZATION & EVENT WIRING
+           ========================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
 
-        // Event listeners
-        encryptCheckbox.addEventListener('change', function() {
-            encryptPassword.classList.toggle('hidden', !this.checked);
+            document.getElementById('themeToggleBtn').addEventListener('click', () => {
+                const current = document.documentElement.getAttribute('data-theme');
+                applyTheme(current === 'dark' ? 'light' : 'dark');
+            });
+
+            // Dropzone & File Picker
+            const dropzone = document.getElementById('fileDropzone');
+            const fileInput = document.getElementById('fileInput');
+
+            const stageSelectedFile = (file) => {
+                if (!file) return;
+                document.getElementById('dropzoneTitle').textContent = file.name;
+                document.getElementById('dropzoneSub').textContent = `${formatBytes(file.size)} — ready to store`;
+                const nameInput = document.getElementById('fileName');
+                if (!nameInput.value.trim()) {
+                    nameInput.value = file.name;
+                }
+            };
+
+            dropzone.addEventListener('click', () => fileInput.click());
+            dropzone.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInput.click();
+                }
+            });
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    fileInput.files = e.dataTransfer.files;
+                    stageSelectedFile(e.dataTransfer.files[0]);
+                }
+            });
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    stageSelectedFile(e.target.files[0]);
+                }
+            });
+
+            document.getElementById('encryptCheckbox').addEventListener('change', (e) => {
+                document.getElementById('encryptPassword').classList.toggle('hidden', !e.target.checked);
+            });
+
+            document.getElementById('addFileBtn').addEventListener('click', addFile);
+            document.getElementById('newTextFileBtn').addEventListener('click', createNewBlankTextFile);
+
+            document.getElementById('exportBtn').addEventListener('click', exportDB);
+            document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+            document.getElementById('importFile').addEventListener('change', importDB);
+
+            document.getElementById('searchInput').addEventListener('input', renderVaultTable);
+            document.getElementById('encryptionFilterSelect').addEventListener('change', renderVaultTable);
+
+            // Preview & Editor Toolbar Controls
+            document.getElementById('saveTextEditBtn').addEventListener('click', saveEditedTextFile);
+            document.getElementById('downloadFromPreviewBtn').addEventListener('click', () => {
+                if (!activePreviewContext) return;
+                if (activePreviewContext.isTextEditable) {
+                    const textarea = document.getElementById('vaultTextEditorArea');
+                    const blob = new Blob([textarea ? textarea.value : ''], { type: activePreviewContext.fileRecord.type || 'text/plain' });
+                    triggerBlobDownload(activePreviewContext.fileRecord.name, blob);
+                } else {
+                    triggerBlobDownload(activePreviewContext.fileRecord.name, activePreviewContext.currentBlob);
+                }
+            });
+            document.getElementById('closePreviewBtn').addEventListener('click', () => {
+                document.getElementById('previewModal').classList.add('hidden');
+                document.getElementById('previewContainer').innerHTML = '';
+                activePreviewContext = null;
+            });
+
+            initDB();
         });
-
-        addFileBtn.addEventListener('click', addFile);
-
-        importBtn.addEventListener('click', function() {
-            importFile.click();
-        });
-
-        importFile.addEventListener('change', importDB);
-
-        exportBtn.addEventListener('click', exportDB);
-
-        closePreviewBtn.addEventListener('click', function() {
-            previewModal.classList.add('hidden');
-            previewContainer.innerHTML = '';
-        });
-
-        document.getElementById('searchInput').addEventListener('input', function() {
-            loadFiles(this.value.toLowerCase());
-        });
-
-        tab1Btn.addEventListener('click', function() {
-            tab1.style.display = 'block';
-            tab2.style.display = 'none';
-            tab1Btn.classList.add('active');
-            tab2Btn.classList.remove('active');
-        });
-
-        tab2Btn.addEventListener('click', function() {
-            tab1.style.display = 'none';
-            tab2.style.display = 'block';
-            tab1Btn.classList.remove('active');
-            tab2Btn.classList.add('active');
-        });
-
-        // Initialize on load
-        window.addEventListener('DOMContentLoaded', initDB);
     </script>
 </body>
 </html>
